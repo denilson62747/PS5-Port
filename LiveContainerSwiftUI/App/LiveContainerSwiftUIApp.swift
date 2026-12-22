@@ -114,6 +114,7 @@ struct LiveContainerSwiftUIApp : SwiftUI.App {
     var body: some Scene {
         WindowGroup(id: "Main") {
             LCTabView()
+                .modifier(LCIntroOverlay())
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .environmentObject(DataManager.shared.model)
                 .environmentObject(LCAppSortManager.shared)
