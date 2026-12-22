@@ -20,6 +20,22 @@ struct LCPS5HomeView: View {
     @AppStorage("ps5ProfileName") private var profileName = ""
     @State private var photo = PS5Profile.load()
 
+    init(apps: [LCAppModel],
+         installing: Bool,
+         progress: Float,
+         onPlay: @escaping (LCAppModel) -> Void,
+         onInstall: @escaping () -> Void,
+         onDelete: @escaping (LCAppModel, Bool) -> Void,
+         onSettings: @escaping () -> Void) {
+        self.apps = apps
+        self.installing = installing
+        self.progress = progress
+        self.onPlay = onPlay
+        self.onInstall = onInstall
+        self.onDelete = onDelete
+        self.onSettings = onSettings
+    }
+
     private var current: LCAppModel? {
         if let selected, apps.contains(selected) { return selected }
         return apps.first
