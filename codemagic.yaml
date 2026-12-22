@@ -11,12 +11,10 @@ workflows:
     scripts:
       - name: Baixar submodulos
         script: git submodule update --init --recursive
-      - name: Arrumar arquivo repetido
+      - name: Apagar arquivo repetido
         script: |
           dup=LiveContainerSwiftUI/Views/AppList/LCSettingsView.swift
-          if [ -f "$dup" ]; then
-            mv -f "$dup" LiveContainerSwiftUI/Views/Settings/LCSettingsView.swift
-          fi
+          rm -f "$dup"
       - name: Compilar
         script: |
           xcodebuild archive -project LiveContainer.xcodeproj -scheme "$scheme" \
