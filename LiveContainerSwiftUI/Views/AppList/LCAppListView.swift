@@ -38,6 +38,7 @@ struct AppReplaceOption : Hashable {
 
 struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     @State var didAppear = false
+    @AppStorage("ps5Home") private var ps5Home = true
     // ipa choosing stuff
     @State var choosingIPA = false
     @State var errorShow = false
@@ -286,6 +287,25 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
+        .overlay(
+            ZStack(alignment: .bottomTrailing) {
+                if ps5Home && !isNavigationActive {
+                    LCPS5HomeView(
+                        apps: sortedApps,
+                        installing: installprogressVisible,
+                        progress: installProgressPercentage,
+                        onPlay: { app in Task { await playFromPS5(app) } },
+                        onInstall: { choosingIPA = true },
+                        onClassic: { ps5Home = false })
+                } else if !isNavigationActive {
+                    Button("Modo PS5") { ps5Home = true }
+                        .padding(12)
+                        .background(Capsule().fill(Color.blue))
+                        .foregroundColor(.white)
+                        .padding()
+                }
+            }
+        )
         .alert("lc.common.error".loc, isPresented: $errorShow){
             Button("lc.common.ok".loc, action: {
             })
@@ -477,6 +497,20 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
         }
     }
     
+    @MainActor func playFromPS5(_ app: LCAppModel) async {
+        do {
+            if app.appInfo.isLocked && !sharedModel.isHiddenAppUnlocked {
+                if !(try await LCUtils.authenticateUser()) {
+                    return
+                }
+            }
+            try await app.runApp()
+        } catch {
+            errorInfo = error.localizedDescription
+            errorShow = true
+        }
+    }
+
     func onOpenWebViewTapped() async {
         guard let urlToOpen = await webViewUrlInput.open(), urlToOpen != "" else {
             return
