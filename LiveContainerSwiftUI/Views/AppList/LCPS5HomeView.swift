@@ -46,36 +46,64 @@ struct LCPS5HomeView: View {
             PS5Background()
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 22) {
-                    VStack(spacing: 4) {
-                        Text("Jogos").font(.title3.bold())
-                        Capsule().frame(width: 52, height: 3)
+                    VStack(spacing: 5) {
+                        Text("Jogos").font(.system(size: 19, weight: .bold, design: .rounded))
+                        Capsule()
+                            .fill(LinearGradient(colors: [.white, Color.blue.opacity(0.9)], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: 48, height: 3)
+                            .shadow(color: .blue.opacity(0.8), radius: 7)
                     }
                     .fixedSize()
                     Button { showMedia = true } label: {
-                        Text("Mídia").font(.title3).opacity(0.7)
+                        Text("Mídia").font(.system(size: 19, weight: .medium, design: .rounded)).foregroundColor(.white.opacity(0.68))
                     }
-                    Spacer()
+                    Spacer(minLength: 4)
                     Button { comingSoon = true } label: {
-                        Image(systemName: "gearshape.fill").font(.title3)
+                        Image(systemName: "gearshape.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .frame(width: 38, height: 38)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .overlay(Circle().stroke(Color.white.opacity(0.16), lineWidth: 1))
                     }
                     .accessibilityLabel("Configurações")
                     Button { showProfile = true } label: {
                         HStack(spacing: 8) {
                             PS5Avatar(photo: photo, size: 34)
+                                .overlay(Circle().stroke(Color.white.opacity(0.65), lineWidth: 1.5))
                             Text(profileName.isEmpty ? "Perfil" : profileName)
-                                .font(.subheadline)
+                                .font(.system(size: 14, weight: .semibold))
                                 .lineLimit(1)
                         }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
                     }
-                    Text(Date(), style: .time).font(.headline)
+                    Text(Date(), style: .time)
+                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
                 }
+                .padding(.top, 3)
+                HStack(spacing: 7) {
+                    Circle().fill(Color.blue).frame(width: 6, height: 6).shadow(color: .blue, radius: 5)
+                    Text("SUA BIBLIOTECA")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .tracking(2.1)
+                        .foregroundColor(.white.opacity(0.68))
+                    Text("•  \(apps.count) JOGOS")
+                        .font(.system(size: 10, weight: .medium, design: .rounded))
+                        .tracking(1.1)
+                        .foregroundColor(.white.opacity(0.48))
+                }
+                .padding(.top, 2)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .center, spacing: 16) {
                         ForEach(apps, id: \.self) { app in
                             tile(app)
                         }
                     }
-                    .padding(8)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 15)
                 }
                 .alert("Desinstalar \(toDelete?.appInfo.displayName() ?? "jogo")?", isPresented: $confirmDelete) {
                     Button("Desinstalar e apagar dados", role: .destructive) {
@@ -88,10 +116,17 @@ struct LCPS5HomeView: View {
                 }
                 Spacer(minLength: 0)
                 if let name = current?.appInfo.displayName() {
-                    Text(name)
-                        .font(.system(size: 34, weight: .bold))
-                        .lineLimit(1)
-                        .shadow(color: .black, radius: 6)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("PRONTO PARA JOGAR")
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .tracking(2.2)
+                            .foregroundColor(.white.opacity(0.62))
+                        Text(name)
+                            .font(.system(size: 34, weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.72)
+                            .shadow(color: .black.opacity(0.8), radius: 8, y: 3)
+                    }
                 }
                 if installing {
                     ProgressView(value: Double(min(max(progress, 0), 1)))
@@ -101,11 +136,12 @@ struct LCPS5HomeView: View {
                     if let app = current {
                         Button { onPlay(app) } label: {
                             Label("Jogar", systemImage: "play.fill")
-                                .font(.headline)
+                                .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .foregroundColor(.black)
-                                .frame(width: 150, height: 46)
-                                .background(Capsule().fill(Color.white))
-                                .shadow(color: .blue, radius: 10)
+                                .frame(width: 154, height: 48)
+                                .background(Capsule().fill(LinearGradient(colors: [.white, Color(red: 0.84, green: 0.92, blue: 1)], startPoint: .top, endPoint: .bottom)))
+                                .overlay(Capsule().stroke(Color.white.opacity(0.8), lineWidth: 1))
+                                .shadow(color: .blue.opacity(0.65), radius: 13, y: 3)
                         }
                     }
                     Menu {
@@ -117,10 +153,11 @@ struct LCPS5HomeView: View {
                     }
                     Button(action: onInstall) {
                         Label("Instalar IPA", systemImage: "plus")
-                            .frame(height: 46)
-                            .padding(.horizontal, 18)
-                            .background(Capsule().fill(Color.black.opacity(0.7)))
-                            .overlay(Capsule().stroke(Color.white.opacity(0.35)))
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .frame(height: 48)
+                            .padding(.horizontal, 19)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .overlay(Capsule().stroke(LinearGradient(colors: [Color.white.opacity(0.55), Color.blue.opacity(0.5)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
                     }
                     .disabled(installing)
                 }
@@ -163,19 +200,37 @@ struct LCPS5HomeView: View {
 
     private func tile(_ app: LCAppModel) -> some View {
         let active = app == current
-        let size: CGFloat = active ? 92 : 70
+        let size: CGFloat = active ? 104 : 76
         return Button {
-            withAnimation(.spring()) { selected = app }
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.72)) { selected = app }
         } label: {
-            Image(uiImage: app.appInfo.iconIsDarkIcon(false))
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16)
-                    .stroke(Color.white.opacity(active ? 1 : 0.2), lineWidth: active ? 3 : 1))
-                .shadow(color: active ? .blue : .clear, radius: 12)
+            ZStack {
+                if active {
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(Color.blue.opacity(0.42))
+                        .frame(width: size + 14, height: size + 14)
+                        .blur(radius: 17)
+                }
+                Image(uiImage: app.appInfo.iconIsDarkIcon(false))
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: active ? 19 : 15))
+                    .overlay(RoundedRectangle(cornerRadius: active ? 19 : 15)
+                        .stroke(active ? Color.white : Color.white.opacity(0.24), lineWidth: active ? 2.5 : 1))
+                    .overlay(alignment: .bottom) {
+                        if active {
+                            LinearGradient(colors: [.clear, .black.opacity(0.18)], startPoint: .center, endPoint: .bottom)
+                                .clipShape(RoundedRectangle(cornerRadius: 19))
+                        }
+                    }
+                    .shadow(color: active ? .blue.opacity(0.78) : .black.opacity(0.35), radius: active ? 17 : 7, y: active ? 7 : 3)
+            }
+            .frame(width: size + 14, height: size + 14)
+            .scaleEffect(active ? 1.04 : 1)
+            .padding(.vertical, active ? 0 : 7)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(app.appInfo.displayName())
         .contextMenu {
             Button(role: .destructive) {
